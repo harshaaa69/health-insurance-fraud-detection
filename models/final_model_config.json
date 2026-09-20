@@ -1,0 +1,4 @@
+{
+    "model": "Tuned CatBoost",
+    "threshold": 0.22
+}

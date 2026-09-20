@@ -1,0 +1,5 @@
+Model,Threshold,Precision,Recall,F1 Score
+Tuned CatBoost,0.22,0.521008,0.765432,0.62
+Tuned LightGBM,0.21,0.512397,0.765432,0.613861
+Tuned CatBoost Balanced,0.47,0.467153,0.790123,0.587156
+Tuned XGBoost SMOTE,0.25,0.435714,0.753086,0.552036
