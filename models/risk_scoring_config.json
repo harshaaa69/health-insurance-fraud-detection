@@ -1,0 +1,14 @@
+{
+    "model": "Tuned CatBoost",
+    "classification_threshold": 0.22,
+    "low_risk_threshold": 0.1,
+    "high_risk_threshold": 0.22,
+    "risk_score_scale": 100,
+    "risk_categories": [
+        "Low",
+        "Medium",
+        "High"
+    ],
+    "score_interpretation": "Uncalibrated model-derived fraud risk score",
+    "high_risk_interpretation": "Prioritize for review, not confirmed fraud"
+}
