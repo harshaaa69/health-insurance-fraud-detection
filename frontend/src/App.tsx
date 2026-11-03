@@ -3,6 +3,7 @@ import { useEffect, useState } from "react"
 import LandingPage from "./pages/LandingPage"
 import WorkspacePage from "./pages/WorkspacePage"
 import NewAssessmentPage from "./pages/NewAssessmentPage"
+import WorkspaceActions from "./components/assessment/WorkspaceActions"
 import "./styles/landing.css"
 
 function App() {
@@ -12,7 +13,10 @@ function App() {
     const onLocationChange = () => setPathname(window.location.pathname)
 
     window.addEventListener("popstate", onLocationChange)
-    return () => window.removeEventListener("popstate", onLocationChange)
+
+    return () => {
+      window.removeEventListener("popstate", onLocationChange)
+    }
   }, [])
 
   useEffect(() => {
@@ -32,7 +36,12 @@ function App() {
   }
 
   if (pathname.startsWith("/workspace")) {
-    return <WorkspacePage />
+    return (
+      <>
+        <WorkspacePage />
+        <WorkspaceActions />
+      </>
+    )
   }
 
   return <LandingPage />

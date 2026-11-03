@@ -13,6 +13,9 @@ import {
   Upload,
   X,
 } from "lucide-react"
+import AssessmentInsights, {
+  type AssessmentResponse,
+} from "../components/assessment/AssessmentInsights"
 import "../styles/assessment.css"
 
 type ModelInfo = {
@@ -21,8 +24,6 @@ type ModelInfo = {
   feature_count: number
   classification_threshold: number
 }
-
-type AssessmentResult = Record<string, unknown>
 
 type FeatureValues = Record<string, string>
 
@@ -58,13 +59,23 @@ function parseCsv(content: string): string[][] {
     } else if (character === "," && !quoted) {
       row.push(field.trim())
       field = ""
-    } else if ((character === "\n" || character === "\r") && !quoted) {
-      if (character === "\r" && content[index + 1] === "\n") {
+    } else if (
+      (character === "\n" || character === "\r") &&
+      !quoted
+    ) {
+      if (
+        character === "\r" &&
+        content[index + 1] === "\n"
+      ) {
         index++
       }
 
       row.push(field.trim())
-      if (row.some((value) => value !== "")) rows.push(row)
+
+      if (row.some((value) => value !== "")) {
+        rows.push(row)
+      }
+
       row = []
       field = ""
     } else {
@@ -72,30 +83,17 @@ function parseCsv(content: string): string[][] {
     }
   }
 
-  if (quoted) throw new Error("The CSV contains an unclosed quoted value.")
+  if (quoted) {
+    throw new Error("The CSV has an unclosed quoted value.")
+  }
 
   row.push(field.trim())
-  if (row.some((value) => value !== "")) rows.push(row)
+
+  if (row.some((value) => value !== "")) {
+    rows.push(row)
+  }
 
   return rows
-}
-
-function getText(result: AssessmentResult, keys: string[]) {
-  for (const key of keys) {
-    const value = result[key]
-    if (typeof value === "string" || typeof value === "number") {
-      return String(value)
-    }
-  }
-  return null
-}
-
-function getNumber(result: AssessmentResult, keys: string[]) {
-  for (const key of keys) {
-    const value = result[key]
-    if (typeof value === "number" && Number.isFinite(value)) return value
-  }
-  return null
 }
 
 export default function NewAssessmentPage() {
@@ -105,7 +103,7 @@ export default function NewAssessmentPage() {
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
-  const [result, setResult] = useState<AssessmentResult | null>(null)
+  const [result, setResult] = useState<AssessmentResponse | null>(null)
   const [importState, setImportState] = useState<ImportState>(null)
   const [featureSearch, setFeatureSearch] = useState("")
   const [expanded, setExpanded] = useState(false)
@@ -116,13 +114,20 @@ export default function NewAssessmentPage() {
     async function load() {
       try {
         const response = await fetch("/api/model-info")
-        if (!response.ok) throw new Error("Unable to load the model schema.")
+
+        if (!response.ok) {
+          throw new Error("Unable to load the model schema.")
+        }
 
         const data = (await response.json()) as ModelInfo
 
-        if (!Array.isArray(data.feature_columns) ||
-            data.feature_columns.length === 0) {
-          throw new Error("The backend did not return feature columns.")
+        if (
+          !Array.isArray(data.feature_columns) ||
+          data.feature_columns.length === 0
+        ) {
+          throw new Error(
+            "The backend did not return the model features."
+          )
         }
 
         if (!active) return
@@ -158,20 +163,24 @@ export default function NewAssessmentPage() {
 
     return model.feature_columns.filter((feature) => {
       const value = values[feature]
-      return value !== undefined &&
+
+      return (
+        value !== undefined &&
         value.trim() !== "" &&
         Number.isFinite(Number(value))
+      )
     }).length
   }, [model, values])
 
   const filteredFeatures = useMemo(() => {
     if (!model) return []
 
-    return model.feature_columns.filter((feature) =>
-      feature.toLowerCase().includes(featureSearch.toLowerCase()) ||
-      formatFeature(feature).toLowerCase().includes(
-        featureSearch.toLowerCase()
-      )
+    const search = featureSearch.toLowerCase()
+
+    return model.feature_columns.filter(
+      (feature) =>
+        feature.toLowerCase().includes(search) ||
+        formatFeature(feature).toLowerCase().includes(search)
     )
   }, [model, featureSearch])
 
@@ -189,15 +198,21 @@ export default function NewAssessmentPage() {
 
     setError("")
     setResult(null)
+    setImportState(null)
 
     try {
       const rows = parseCsv(await file.text())
 
       if (rows.length < 2) {
-        throw new Error("The CSV must contain a header and at least one data row.")
+        throw new Error(
+          "The CSV must contain a header and at least one data row."
+        )
       }
 
-      const headers = rows[0].map((header) => header.replace(/^\uFEFF/, ""))
+      const headers = rows[0].map((header) =>
+        header.replace(/^\uFEFF/, "")
+      )
+
       const firstRow = rows[1]
 
       const missing = model.feature_columns.filter(
@@ -206,7 +221,9 @@ export default function NewAssessmentPage() {
 
       if (missing.length) {
         throw new Error(
-          `Missing ${missing.length} required features. Example: ${missing.slice(0, 3).join(", ")}`
+          `Missing ${missing.length} required features. Example: ${missing
+            .slice(0, 3)
+            .join(", ")}`
         )
       }
 
@@ -216,20 +233,29 @@ export default function NewAssessmentPage() {
         const index = headers.indexOf(feature)
         const value = firstRow[index]?.trim() ?? ""
 
-        if (value === "" || !Number.isFinite(Number(value))) {
-          throw new Error(`Invalid numeric value for ${feature}.`)
+        if (
+          value === "" ||
+          !Number.isFinite(Number(value))
+        ) {
+          throw new Error(
+            `Invalid numeric value for ${feature}.`
+          )
         }
 
         imported[feature] = value
       }
 
-      const idColumn = headers.findIndex(
-        (header) => header.toLowerCase() === "provider_id" ||
+      const providerColumn = headers.findIndex(
+        (header) =>
+          header.toLowerCase() === "provider_id" ||
           header.toLowerCase() === "provider"
       )
 
-      if (idColumn >= 0 && firstRow[idColumn]) {
-        setProviderId(firstRow[idColumn].trim())
+      if (
+        providerColumn >= 0 &&
+        firstRow[providerColumn]
+      ) {
+        setProviderId(firstRow[providerColumn].trim())
       }
 
       setValues(imported)
@@ -250,7 +276,9 @@ export default function NewAssessmentPage() {
     setProviderId("")
     setValues(
       Object.fromEntries(
-        (model?.feature_columns ?? []).map((feature) => [feature, ""])
+        (model?.feature_columns ?? []).map(
+          (feature) => [feature, ""]
+        )
       )
     )
     setResult(null)
@@ -260,7 +288,9 @@ export default function NewAssessmentPage() {
     setFeatureSearch("")
   }
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(
+    event: React.FormEvent<HTMLFormElement>
+  ) {
     event.preventDefault()
 
     if (!model || submitting) return
@@ -277,10 +307,14 @@ export default function NewAssessmentPage() {
     for (const feature of model.feature_columns) {
       const input = values[feature]
 
-      if (input === undefined ||
-          input.trim() === "" ||
-          !Number.isFinite(Number(input))) {
-        setError(`Enter a valid numeric value for ${feature}.`)
+      if (
+        input === undefined ||
+        input.trim() === "" ||
+        !Number.isFinite(Number(input))
+      ) {
+        setError(
+          `Enter a valid numeric value for ${feature}.`
+        )
         setExpanded(true)
         setFeatureSearch("")
         return
@@ -296,17 +330,20 @@ export default function NewAssessmentPage() {
     try {
       const response = await fetch("/api/assessments", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({
           provider_id: id,
           features,
         }),
       })
 
-      const data = (await response.json()) as AssessmentResult
+      const data = (await response.json()) as AssessmentResponse
 
       if (!response.ok) {
         const detail = data.detail
+
         const message =
           typeof detail === "string"
             ? detail
@@ -318,6 +355,15 @@ export default function NewAssessmentPage() {
       }
 
       setResult(data)
+
+      window.setTimeout(() => {
+        document
+          .getElementById("assessment-result")
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          })
+      }, 100)
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -329,45 +375,42 @@ export default function NewAssessmentPage() {
     }
   }
 
-  const riskCategory = result
-    ? getText(result, ["risk_category", "risk_level"])
-    : null
-
-  const riskScore = result
-    ? getNumber(result, ["risk_score"])
-    : null
-
-  const assessmentId = result
-    ? getText(result, ["id", "assessment_id"])
-    : null
-
   return (
     <div className="va-page">
       <header className="va-navbar">
         <a className="va-logo" href="/">
-          <span><ShieldCheck size={21} /></span>
+          <span>
+            <ShieldCheck size={21} />
+          </span>
           VYRA.
         </a>
+
         <div className="va-nav-actions">
           <a href="/workspace">Dashboard</a>
-          <a href="/" className="va-home-link">Home</a>
+          <a href="/" className="va-home-link">
+            Home
+          </a>
         </div>
       </header>
 
       <main className="va-container">
         <a href="/workspace" className="va-back">
-          <ArrowLeft size={16} /> Back to workspace
+          <ArrowLeft size={16} />
+          Back to workspace
         </a>
 
         <div className="va-heading">
           <div>
-            <span className="va-eyebrow">VYRA / RISK INTELLIGENCE</span>
+            <span className="va-eyebrow">
+              VYRA / RISK INTELLIGENCE
+            </span>
             <h1>New provider assessment</h1>
             <p>
-              Submit engineered healthcare-provider features for
-              a model-based fraud-risk evaluation.
+              Submit engineered healthcare-provider features
+              for a model-based fraud-risk evaluation.
             </p>
           </div>
+
           <div className="va-model-label">
             <ShieldCheck size={18} />
             {model?.model_name ?? "Tuned CatBoost"}
@@ -378,7 +421,11 @@ export default function NewAssessmentPage() {
           <div className="va-error" role="alert">
             <ShieldAlert size={18} />
             <span>{error}</span>
-            <button onClick={() => setError("")} aria-label="Dismiss error">
+            <button
+              type="button"
+              onClick={() => setError("")}
+              aria-label="Dismiss error"
+            >
               <X size={16} />
             </button>
           </div>
@@ -386,30 +433,45 @@ export default function NewAssessmentPage() {
 
         {loading ? (
           <div className="va-loading">
-            <LoaderCircle className="va-spin" size={22} />
+            <LoaderCircle
+              className="va-spin"
+              size={22}
+            />
             Loading model schema...
           </div>
         ) : model ? (
           <div className="va-layout">
             <div>
-              <form onSubmit={(event) => void submit(event)}>
+              <form
+                onSubmit={(event) => void submit(event)}
+              >
                 <section className="va-panel">
                   <div className="va-panel-header">
                     <span className="va-step">01</span>
                     <div>
                       <h2>Provider information</h2>
-                      <p>Identify the healthcare provider being assessed.</p>
+                      <p>
+                        Identify the healthcare provider
+                        being assessed.
+                      </p>
                     </div>
                   </div>
 
-                  <label className="va-field-label" htmlFor="provider-id">
+                  <label
+                    className="va-field-label"
+                    htmlFor="provider-id"
+                  >
                     Provider ID
                   </label>
+
                   <input
                     id="provider-id"
                     className="va-input"
                     value={providerId}
-                    onChange={(event) => setProviderId(event.target.value)}
+                    onChange={(event) => {
+                      setProviderId(event.target.value)
+                      setResult(null)
+                    }}
                     placeholder="Enter provider identifier"
                     maxLength={120}
                     required
@@ -422,25 +484,33 @@ export default function NewAssessmentPage() {
                     <div>
                       <h2>Model input features</h2>
                       <p>
-                        Import an existing processed provider row or enter
-                        the required numeric features manually.
+                        Import a processed provider row
+                        or enter the required numeric
+                        features manually.
                       </p>
                     </div>
                   </div>
 
                   <label className="va-upload">
                     <Upload size={23} />
-                    <strong>Import processed provider CSV</strong>
+                    <strong>
+                      Import processed provider CSV
+                    </strong>
                     <span>
-                      Uses the first data row and matches the exact model
-                      feature names.
+                      Reads the first data row using
+                      exact feature-column names.
                     </span>
                     <input
                       type="file"
                       accept=".csv,text/csv"
                       onChange={(event) => {
-                        const file = event.target.files?.[0]
-                        if (file) void importCsv(file)
+                        const file =
+                          event.target.files?.[0]
+
+                        if (file) {
+                          void importCsv(file)
+                        }
+
                         event.target.value = ""
                       }}
                     />
@@ -450,35 +520,57 @@ export default function NewAssessmentPage() {
                     <div className="va-import-success">
                       <FileSpreadsheet size={18} />
                       <span>
-                        {importState.filename} · {importState.loaded} features imported
+                        {importState.filename} ·{" "}
+                        {importState.loaded} features
+                        imported
                       </span>
                       <CheckCircle2 size={17} />
                     </div>
                   )}
 
                   <div className="va-progress-top">
-                    <strong>Feature completion</strong>
-                    <span>{completed} / {model.feature_columns.length}</span>
+                    <strong>
+                      Feature completion
+                    </strong>
+                    <span>
+                      {completed} /{" "}
+                      {model.feature_columns.length}
+                    </span>
                   </div>
+
                   <div className="va-progress">
-                    <div style={{ width: `${progress}%` }} />
+                    <div
+                      style={{
+                        width: `${progress}%`,
+                      }}
+                    />
                   </div>
 
                   <div className="va-search-row">
                     <input
                       className="va-input"
                       value={featureSearch}
-                      onChange={(event) => setFeatureSearch(event.target.value)}
+                      onChange={(event) =>
+                        setFeatureSearch(event.target.value)
+                      }
                       placeholder="Search model features"
                       aria-label="Search model features"
                     />
-                    <span>{filteredFeatures.length} features</span>
+                    <span>
+                      {filteredFeatures.length} features
+                    </span>
                   </div>
 
                   <div className="va-feature-grid">
                     {visibleFeatures.map((feature) => (
-                      <label className="va-feature" key={feature}>
-                        <span title={feature}>{formatFeature(feature)}</span>
+                      <label
+                        className="va-feature"
+                        key={feature}
+                      >
+                        <span title={feature}>
+                          {formatFeature(feature)}
+                        </span>
+
                         <input
                           type="number"
                           step="any"
@@ -486,7 +578,8 @@ export default function NewAssessmentPage() {
                           onChange={(event) => {
                             setValues((previous) => ({
                               ...previous,
-                              [feature]: event.target.value,
+                              [feature]:
+                                event.target.value,
                             }))
                             setResult(null)
                           }}
@@ -496,14 +589,23 @@ export default function NewAssessmentPage() {
                     ))}
                   </div>
 
-                  {!expanded && !featureSearch &&
-                    model.feature_columns.length > 12 && (
+                  {!expanded &&
+                    !featureSearch &&
+                    model.feature_columns.length >
+                      12 && (
                       <button
                         type="button"
                         className="va-expand"
-                        onClick={() => setExpanded(true)}
+                        onClick={() =>
+                          setExpanded(true)
+                        }
                       >
-                        Show all {model.feature_columns.length} features
+                        Show all{" "}
+                        {
+                          model.feature_columns
+                            .length
+                        }{" "}
+                        features
                         <ChevronDown size={17} />
                       </button>
                     )}
@@ -516,7 +618,8 @@ export default function NewAssessmentPage() {
                     onClick={reset}
                     disabled={submitting}
                   >
-                    <RotateCcw size={16} /> Reset form
+                    <RotateCcw size={16} />
+                    Reset form
                   </button>
 
                   <button
@@ -524,13 +627,17 @@ export default function NewAssessmentPage() {
                     className="va-submit"
                     disabled={
                       submitting ||
-                      completed !== model.feature_columns.length ||
+                      completed !==
+                        model.feature_columns.length ||
                       !providerId.trim()
                     }
                   >
                     {submitting ? (
                       <>
-                        <LoaderCircle size={17} className="va-spin" />
+                        <LoaderCircle
+                          size={17}
+                          className="va-spin"
+                        />
                         Assessing provider
                       </>
                     ) : (
@@ -542,84 +649,75 @@ export default function NewAssessmentPage() {
                   </button>
                 </div>
               </form>
+
+              {result && (
+                <section
+                  className="va-panel"
+                  id="assessment-result"
+                  style={{ marginTop: 25 }}
+                >
+                  <AssessmentInsights result={result} />
+                </section>
+              )}
             </div>
 
             <aside className="va-side">
               <div className="va-info-card">
-                <span className="va-eyebrow">ASSESSMENT ENGINE</span>
+                <span className="va-eyebrow">
+                  ASSESSMENT ENGINE
+                </span>
+
                 <div className="va-engine-icon">
                   <ShieldCheck size={32} />
                 </div>
+
                 <h3>Provider-level analysis</h3>
                 <p>
-                  This model analyzes aggregated healthcare-provider
-                  behaviour using 48 engineered inputs.
+                  This model analyzes aggregated
+                  healthcare-provider behaviour
+                  using engineered inputs.
                 </p>
+
                 <div className="va-info-row">
                   <span>Model</span>
-                  <strong>{model.model_name ?? "CatBoost"}</strong>
+                  <strong>
+                    {model.model_name ?? "CatBoost"}
+                  </strong>
                 </div>
+
                 <div className="va-info-row">
                   <span>Inputs</span>
-                  <strong>{model.feature_count}</strong>
+                  <strong>
+                    {model.feature_count}
+                  </strong>
                 </div>
+
                 <div className="va-info-row">
                   <span>Decision threshold</span>
-                  <strong>{model.classification_threshold}</strong>
+                  <strong>
+                    {
+                      model.classification_threshold
+                    }
+                  </strong>
                 </div>
               </div>
-
-              {result && (
-                <div className="va-result" role="status">
-                  <div className="va-result-heading">
-                    <CheckCircle2 size={20} />
-                    Assessment completed
-                  </div>
-
-                  <span className="va-result-label">Fraud risk score</span>
-                  <strong className="va-result-score">
-                    {riskScore !== null
-                      ? riskScore.toFixed(1)
-                      : "Unavailable"}
-                    <small> / 100</small>
-                  </strong>
-
-                  <div className="va-result-row">
-                    <span>Risk category</span>
-                    <strong>{riskCategory ?? "See response"}</strong>
-                  </div>
-
-                  {assessmentId && (
-                    <div className="va-result-row">
-                      <span>Assessment ID</span>
-                      <strong className="va-wrap">{assessmentId}</strong>
-                    </div>
-                  )}
-
-                  <details className="va-response">
-                    <summary>View complete API response</summary>
-                    <pre>{JSON.stringify(result, null, 2)}</pre>
-                  </details>
-
-                  <a href="/workspace" className="va-result-link">
-                    View assessment history <ArrowRight size={16} />
-                  </a>
-                </div>
-              )}
 
               <div className="va-notice">
                 <ShieldAlert size={19} />
                 <p>
-                  Predictions indicate potential risk for further
-                  investigation. They are not confirmation of insurance
-                  fraud. Risk scores are not calibrated probabilities.
+                  Predictions indicate potential risk
+                  for further investigation. They are
+                  not confirmation of insurance fraud.
+                  Risk scores are not calibrated
+                  probabilities.
                 </p>
               </div>
             </aside>
           </div>
         ) : (
           <div className="va-loading">
-            Model metadata unavailable. Start FastAPI and reload this page.
+            Model metadata unavailable. Start
+            FastAPI and reload this page.
           </div>
         )}
       </main>
