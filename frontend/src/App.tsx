@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react"
-import LandingPage from "./pages/LandingPage"
+import LandingPageV2 from "./pages/LandingPageV2"
 import WorkspacePage from "./pages/WorkspacePage"
 import NewAssessmentPage from "./pages/NewAssessmentPage"
 import WorkspaceActions from "./components/assessment/WorkspaceActions"
@@ -44,7 +44,7 @@ function App() {
     )
   }
 
-  return <LandingPage />
+  return <LandingPageV2 />
 }
 
 export default App
