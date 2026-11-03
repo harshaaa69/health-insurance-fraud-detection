@@ -1005,3 +1005,12 @@
     filter: none;
   }
 }
+.vp-shell {
+  min-height: 100vh;
+  background-color: #0b1919;
+  overscroll-behavior-y: none;
+}
+
+.vp-shell .rv-site {
+  min-height: 100vh;
+}

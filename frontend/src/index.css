@@ -1399,3 +1399,17 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+html {
+  background-color: #0b1919;
+  overscroll-behavior-y: none;
+}
+
+body {
+  background-color: #0b1919;
+  overscroll-behavior-y: none;
+}
+
+#root {
+  min-height: 100vh;
+  background-color: #0b1919;
+}
