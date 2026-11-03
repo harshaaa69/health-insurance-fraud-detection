@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react"
 import LandingPage from "./pages/LandingPage"
 import WorkspacePage from "./pages/WorkspacePage"
+import NewAssessmentPage from "./pages/NewAssessmentPage"
 import "./styles/landing.css"
 
 function App() {
@@ -15,10 +16,20 @@ function App() {
   }, [])
 
   useEffect(() => {
-    document.title = pathname.startsWith("/workspace")
-      ? "Workspace | VYRA"
-      : "VYRA | Healthcare Fraud Intelligence"
+    if (pathname === "/workspace/new-assessment") {
+      document.title = "New Assessment | VYRA"
+    } else if (pathname.startsWith("/workspace")) {
+      document.title = "Workspace | VYRA"
+    } else {
+      document.title = "VYRA | Healthcare Fraud Intelligence"
+    }
+
+    window.scrollTo(0, 0)
   }, [pathname])
+
+  if (pathname === "/workspace/new-assessment") {
+    return <NewAssessmentPage />
+  }
 
   if (pathname.startsWith("/workspace")) {
     return <WorkspacePage />
