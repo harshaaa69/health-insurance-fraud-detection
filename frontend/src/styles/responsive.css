@@ -1,0 +1,655 @@
+
+/*
+ * VYRA Responsive Layout
+ * Centralized viewport adjustments.
+ *
+ * Applies to:
+ * - Research website
+ * - Workspace dashboard
+ * - Provider assessment form
+ * - Model laboratory
+ * - Tables and SHAP explanations
+ *
+ * Load this stylesheet after the existing styles.
+ */
+
+/* -----------------------------------------
+   1. Shared layout safety
+----------------------------------------- */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+#root {
+  min-width: 0;
+}
+
+.vw-app,
+.va-page,
+.rv-site,
+.vp-shell,
+.vy-site {
+  max-width: 100%;
+}
+
+.vw-main-area,
+.vw-content,
+.vw-panel,
+.vw-stats,
+.vw-overview-grid,
+.vw-model-details,
+.vw-model-metrics,
+.va-container,
+.va-layout,
+.va-panel,
+.rv-container,
+.rv-lab,
+.rv-research-grid,
+.rv-performance-grid,
+.rv-evaluation-layout,
+.rv-explain-layout,
+.rv-limits-layout,
+.vp-container,
+.vy-container {
+  min-width: 0;
+}
+
+.vw-app img,
+.va-page img,
+.rv-site img,
+.vp-shell img,
+.vy-site img,
+.vw-app video,
+.va-page video,
+.rv-site video,
+.vp-shell video,
+.vy-site video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Avoid long IDs and API text overflowing cards. */
+
+.vw-app p,
+.vw-app h1,
+.vw-app h2,
+.vw-app h3,
+.va-page p,
+.va-page h1,
+.va-page h2,
+.rv-site p,
+.rv-site h1,
+.rv-site h2,
+.vp-shell p {
+  overflow-wrap: break-word;
+}
+
+.vw-provider-cell strong,
+.vw-drawer-provider h3,
+.vw-drawer-provider p,
+.vw-shap-label span,
+.va-feature span,
+.rv-chart-label strong {
+  overflow-wrap: anywhere;
+}
+
+/* Retain horizontal scrolling for wide data tables. */
+
+.vw-table-wrap,
+.rv-matrix-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.vw-table,
+.rv-matrix {
+  width: 100%;
+}
+
+.vw-table-wrap:focus-within,
+.rv-matrix-scroll:focus-within {
+  scroll-behavior: smooth;
+}
+
+/* Responsive input elements. */
+
+.vw-app input,
+.vw-app select,
+.va-page input,
+.va-page select,
+.rv-site input,
+.rv-site select {
+  max-width: 100%;
+}
+
+.vw-app button,
+.va-page button,
+.rv-site button,
+.vp-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -----------------------------------------
+   2. Large desktop monitors
+   1920px and above
+----------------------------------------- */
+
+@media (min-width: 1920px) {
+  .vw-content {
+    width: min(100%, 1550px);
+    margin-inline: auto;
+    padding-inline: 48px;
+  }
+
+  .va-container {
+    width: min(calc(100% - 96px), 1280px);
+    max-width: 1280px;
+  }
+
+  .rv-container,
+  .vp-container {
+    width: min(calc(100% - 96px), 1260px);
+  }
+
+  .vy-container {
+    width: min(calc(100% - 96px), 1240px);
+  }
+}
+
+/* -----------------------------------------
+   3. Standard laptop displays
+   1281px to 1599px
+----------------------------------------- */
+
+@media (min-width: 1281px) and (max-width: 1599px) {
+  .vw-content {
+    padding-inline: clamp(24px, 2.3vw, 38px);
+  }
+
+  .vw-overview-grid,
+  .vw-model-details {
+    gap: 18px;
+  }
+
+  .vw-stat-card {
+    min-width: 0;
+  }
+
+  .va-container {
+    padding-inline: 28px;
+  }
+}
+
+/* -----------------------------------------
+   4. Smaller laptops
+   1024px to 1280px
+----------------------------------------- */
+
+@media (min-width: 1024px) and (max-width: 1280px) {
+  .vw-content {
+    padding-inline: 24px;
+  }
+
+  .vw-page-heading {
+    gap: 18px;
+  }
+
+  .vw-page-heading h1 {
+    font-size: clamp(28px, 3vw, 38px);
+  }
+
+  .vw-feature-banner {
+    padding-inline: 30px;
+  }
+
+  .vw-panel {
+    min-width: 0;
+  }
+
+  .vw-stats {
+    gap: 13px;
+  }
+
+  .va-layout {
+    grid-template-columns:
+      minmax(0, 1.5fr)
+      minmax(260px, 0.8fr);
+    gap: 18px;
+  }
+
+  .va-panel {
+    padding: 24px;
+  }
+
+  .rv-lab-toolbar {
+    gap: 12px;
+  }
+
+  .rv-chart-item {
+    grid-template-columns:
+      minmax(140px, 190px)
+      minmax(0, 1fr)
+      60px;
+    gap: 12px;
+  }
+}
+
+/* -----------------------------------------
+   5. Tablet and compact laptop screens
+   768px to 1023px
+----------------------------------------- */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .vw-content {
+    padding: 28px 22px;
+  }
+
+  .vw-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .vw-overview-grid,
+  .vw-model-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vw-model-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .vw-feature-banner {
+    padding: 28px;
+  }
+
+  .vw-banner-art {
+    opacity: 0.45;
+  }
+
+  .va-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rv-chart-item {
+    grid-template-columns:
+      minmax(150px, 190px)
+      minmax(0, 1fr)
+      60px;
+    gap: 12px;
+  }
+}
+
+/* -----------------------------------------
+   6. General tablet and mobile adjustments
+   767px and below
+----------------------------------------- */
+
+@media (max-width: 767px) {
+  .vw-content {
+    padding: 24px 18px 32px;
+  }
+
+  .vw-topbar {
+    padding-inline: 18px;
+  }
+
+  .vw-page-heading {
+    gap: 18px;
+  }
+
+  .vw-page-heading h1 {
+    font-size: clamp(26px, 5vw, 34px);
+    line-height: 1.18;
+  }
+
+  .vw-feature-banner {
+    min-width: 0;
+  }
+
+  .vw-banner-copy {
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+  }
+
+  .vw-stats,
+  .vw-model-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .vw-overview-grid,
+  .vw-model-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vw-stat-card,
+  .vw-model-metrics article {
+    min-width: 0;
+  }
+
+  .vw-list-toolbar {
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .vw-search {
+    min-width: 0;
+  }
+
+  .vw-search input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .vw-drawer {
+    max-width: 100vw;
+  }
+
+  .va-container {
+    padding-inline: 18px;
+  }
+
+  .va-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .va-panel {
+    padding: 22px;
+  }
+
+  .rv-container,
+  .vp-container {
+    width: calc(100% - 36px);
+  }
+
+  .rv-lab-heading {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .rv-lab-toolbar {
+    align-items: stretch;
+  }
+
+  .rv-split-options {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .rv-split-options select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .rv-chart-item {
+    min-width: 0;
+  }
+
+  .rv-chart-label {
+    min-width: 0;
+  }
+
+  .rv-chart-label strong {
+    min-width: 0;
+  }
+}
+
+/* -----------------------------------------
+   7. Mobile screens
+   480px to 600px
+----------------------------------------- */
+
+@media (min-width: 480px) and (max-width: 600px) {
+  .vw-content {
+    padding-inline: 18px;
+  }
+
+  .vw-stats {
+    gap: 12px;
+  }
+
+  .vw-stat-card {
+    padding: 16px;
+  }
+
+  .vw-panel {
+    padding: 18px;
+  }
+
+  .vw-model-metrics {
+    gap: 12px;
+  }
+
+  .va-feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rv-lab-heading h3 {
+    font-size: 22px;
+  }
+}
+
+/* -----------------------------------------
+   8. Small mobile screens
+   Below 480px
+----------------------------------------- */
+
+@media (max-width: 479px) {
+  .vw-content {
+    padding: 20px 14px 28px;
+  }
+
+  .vw-topbar {
+    padding-inline: 13px;
+  }
+
+  .vw-topbar-actions {
+    gap: 8px;
+  }
+
+  .vw-page-heading h1 {
+    font-size: clamp(25px, 7.5vw, 31px);
+  }
+
+  .vw-feature-banner {
+    padding: 25px 18px;
+  }
+
+  .vw-banner-copy {
+    width: 100%;
+  }
+
+  .vw-banner-art {
+    opacity: 0.12;
+  }
+
+  .vw-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .vw-stat-card {
+    padding: 13px;
+    min-width: 0;
+  }
+
+  .vw-stat-card > strong {
+    font-size: clamp(25px, 8vw, 32px);
+  }
+
+  .vw-stat-card > span {
+    line-height: 1.5;
+  }
+
+  .vw-model-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vw-model-metrics article {
+    padding: 19px;
+  }
+
+  .vw-panel {
+    padding: 16px;
+  }
+
+  .vw-list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .vw-search,
+  .vw-filter,
+  .vw-list-refresh {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .vw-drawer {
+    width: 100vw;
+  }
+
+  .vw-shap-label {
+    min-width: 0;
+  }
+
+  .vw-shap-label span {
+    min-width: 0;
+  }
+
+  .va-navbar {
+    padding-inline: 14px;
+  }
+
+  .va-container {
+    padding: 22px 14px 50px;
+  }
+
+  .va-panel {
+    padding: 17px;
+  }
+
+  .va-feature-grid,
+  .va-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .va-feature input {
+    min-width: 0;
+  }
+
+  .va-form-footer {
+    align-items: stretch;
+  }
+
+  .rv-container,
+  .vp-container,
+  .vp-header-inner {
+    width: calc(100% - 28px);
+  }
+
+  .rv-header {
+    padding-inline: 14px;
+  }
+
+  .rv-lab-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rv-lab-heading h3 {
+    font-size: 21px;
+  }
+
+  .rv-lab-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rv-split-options {
+    width: 100%;
+  }
+
+  .rv-split-options select {
+    flex: 1;
+    width: 100%;
+  }
+
+  .rv-view-options {
+    flex-wrap: wrap;
+  }
+
+  .rv-chart-item {
+    grid-template-columns:
+      minmax(0, 1fr)
+      58px;
+    gap: 9px;
+  }
+
+  .rv-chart-label strong {
+    font-size: 10px;
+  }
+
+  .rv-lab-footer {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .vp-mobile-panel {
+    max-width: 100vw;
+  }
+}
+
+/* -----------------------------------------
+   9. Accessibility and touch input
+----------------------------------------- */
+
+@media (hover: none) and (pointer: coarse) {
+  .vw-mobile-toggle,
+  .vw-table-open,
+  .vw-refresh-button,
+  .va-page button,
+  .rv-site button {
+    touch-action: manipulation;
+  }
+
+  .vw-app input,
+  .vw-app select,
+  .va-page input,
+  .va-page select,
+  .rv-site input,
+  .rv-site select {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* -----------------------------------------
+   10. Reduced motion
+----------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .vw-app *,
+  .va-page *,
+  .rv-site *,
+  .vp-shell *,
+  .vy-site * {
+    scroll-behavior: auto;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}
