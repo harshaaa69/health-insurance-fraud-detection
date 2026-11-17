@@ -1,29 +1,37 @@
 .venv/
 venv/
+env/
 
 .env
 .env.*
-!.env.example
 
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-.DS_Store
+.ipynb_checkpoints/
+catboost_info/
 
 node_modules/
 dist/
+dist-ssr/
 build/
-
-.vscode/
-
-data/raw/
+coverage/
+*.tsbuildinfo
 
 *.log
+logs/
 
-.ipynb_checkpoints/
+.vscode/
+.idea/
 
-frontend/node_modules/
-frontend/dist/
+.DS_Store
+Thumbs.db
+Desktop.ini
 
-.pytest_cache
+data/raw/
