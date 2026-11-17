@@ -280,9 +280,13 @@ export default function ResearchLaboratory() {
     return [...groups.entries()]
   }, [original, comparison])
 
-  const available = splits.find(
-    ([key]) => key === selectedSplit
-  )?.[1] ?? splits[0]?.[1] ?? []
+  const available = useMemo(
+    () =>
+      splits.find(
+        ([key]) => key === selectedSplit
+      )?.[1] ?? splits[0]?.[1] ?? [],
+    [splits, selectedSplit]
+  )
 
   const sorted = useMemo(
     () =>

@@ -243,8 +243,12 @@ function ExplanationChart({
   return (
     <div className="vw-shap">
       <div className="vw-shap-legend">
-        <span><i className="vw-legend-down" /> Decreases fraud score</span>
-        <span><i className="vw-legend-up" /> Increases fraud score</span>
+        <span>
+          <i className="vw-legend-down" /> Decreases fraud score
+        </span>
+        <span>
+          <i className="vw-legend-up" /> Increases fraud score
+        </span>
       </div>
 
       {(showAll ? sorted : sorted.slice(0, 8)).map((item) => {
@@ -260,7 +264,9 @@ function ExplanationChart({
               <span title={item.feature}>
                 {formatFeature(item.feature)}
               </span>
-              <strong className={positive ? "vw-shap-up" : "vw-shap-down"}>
+              <strong
+                className={positive ? "vw-shap-up" : "vw-shap-down"}
+              >
                 {item.shap_value > 0 ? "+" : ""}
                 {item.shap_value.toFixed(4)}
               </strong>
@@ -288,7 +294,9 @@ function ExplanationChart({
           className="vw-shap-toggle"
           onClick={() => setShowAll((previous) => !previous)}
         >
-          {showAll ? "Show fewer features" : "Show all feature contributions"}
+          {showAll
+            ? "Show fewer features"
+            : "Show all feature contributions"}
           <ChevronRight size={15} />
         </button>
       )}
@@ -309,31 +317,31 @@ export default function WorkspacePage() {
   const [refreshing, setRefreshing] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const loadData = useCallback(async () => {
-    try {
-      setError(null)
-
-      const [healthData, modelData, historyData] = await Promise.all([
-        fetchJson<HealthResponse>("/api/health"),
-        fetchJson<ModelInfo>("/api/model-info"),
-        fetchJson<{ assessments: Assessment[] }>(
-          "/api/assessments?limit=100"
-        ),
-      ])
-
-      setHealth(healthData)
-      setModelInfo(modelData)
-      setAssessments(historyData.assessments)
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Unable to retrieve live assessment data."
-      )
-    } finally {
-      setLoading(false)
-      setRefreshing(false)
-    }
+  const loadData = useCallback(() => {
+    return Promise.all([
+      fetchJson<HealthResponse>("/api/health"),
+      fetchJson<ModelInfo>("/api/model-info"),
+      fetchJson<{ assessments: Assessment[] }>(
+        "/api/assessments?limit=100"
+      ),
+    ])
+      .then(([healthData, modelData, historyData]) => {
+        setError(null)
+        setHealth(healthData)
+        setModelInfo(modelData)
+        setAssessments(historyData.assessments)
+      })
+      .catch((cause: unknown) => {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Unable to retrieve live assessment data."
+        )
+      })
+      .finally(() => {
+        setLoading(false)
+        setRefreshing(false)
+      })
   }, [])
 
   useEffect(() => {
@@ -341,7 +349,8 @@ export default function WorkspacePage() {
   }, [loadData])
 
   useEffect(() => {
-    document.body.style.overflow = selected || mobileMenu ? "hidden" : ""
+    document.body.style.overflow =
+      selected || mobileMenu ? "hidden" : ""
 
     return () => {
       document.body.style.overflow = ""
@@ -395,6 +404,7 @@ export default function WorkspacePage() {
 
   function refresh() {
     if (refreshing) return
+
     setRefreshing(true)
     void loadData()
   }
@@ -404,7 +414,11 @@ export default function WorkspacePage() {
 
   return (
     <div className="vw-app">
-      <aside className={`vw-sidebar ${mobileMenu ? "vw-sidebar-open" : ""}`}>
+      <aside
+        className={`vw-sidebar ${
+          mobileMenu ? "vw-sidebar-open" : ""
+        }`}
+      >
         <a className="vw-sidebar-brand" href="/">
           <span className="vw-brand-mark">
             <ShieldCheck size={24} strokeWidth={1.8} />
@@ -422,17 +436,24 @@ export default function WorkspacePage() {
           <span>01</span>
         </div>
 
-        <nav className="vw-navigation" aria-label="Workspace navigation">
+        <nav
+          className="vw-navigation"
+          aria-label="Workspace navigation"
+        >
           {navigation.map(({ id, name, icon: Icon }) => (
             <button
               type="button"
               key={id}
-              className={`vw-nav-item ${view === id ? "vw-nav-active" : ""}`}
+              className={`vw-nav-item ${
+                view === id ? "vw-nav-active" : ""
+              }`}
               onClick={() => changeView(id)}
             >
               <Icon size={19} strokeWidth={1.8} />
               <span>{name}</span>
-              {view === id && <span className="vw-nav-marker" />}
+              {view === id && (
+                <span className="vw-nav-marker" />
+              )}
             </button>
           ))}
         </nav>
@@ -457,7 +478,11 @@ export default function WorkspacePage() {
             <span className="vw-system-icon">
               <Activity size={17} />
             </span>
-            <span className={`vw-connection-dot ${connected ? "vw-online" : ""}`} />
+            <span
+              className={`vw-connection-dot ${
+                connected ? "vw-online" : ""
+              }`}
+            />
           </div>
 
           <strong>Intelligence engine</strong>
@@ -468,8 +493,14 @@ export default function WorkspacePage() {
           </p>
 
           <div className="vw-system-foot">
-            <span className={`vw-connection-dot ${connected ? "vw-online" : ""}`} />
-            {connected ? "System operational" : "Connection required"}
+            <span
+              className={`vw-connection-dot ${
+                connected ? "vw-online" : ""
+              }`}
+            />
+            {connected
+              ? "System operational"
+              : "Connection required"}
           </div>
         </div>
 
@@ -538,10 +569,12 @@ export default function WorkspacePage() {
             <div className="vw-error-banner" role="alert">
               <ShieldAlert size={19} />
               <p>
-                Backend connection failed: {error}. Verify FastAPI on
-                port 8000 and PostgreSQL on port 5433.
+                Backend connection failed: {error}. Verify
+                FastAPI on port 8000 and PostgreSQL on port 5433.
               </p>
-              <button type="button" onClick={refresh}>Retry</button>
+              <button type="button" onClick={refresh}>
+                Retry
+              </button>
             </div>
           )}
 
@@ -554,8 +587,9 @@ export default function WorkspacePage() {
                   </span>
                   <h1>Clarity in every assessment.</h1>
                   <p>
-                    Explore provider risk signals, assessment trends
-                    and model intelligence from one workspace.
+                    Explore provider risk signals, assessment
+                    trends and model intelligence from one
+                    workspace.
                   </p>
                 </div>
 
@@ -584,8 +618,8 @@ export default function WorkspacePage() {
 
                   <p>
                     Assess provider-level fraud risk using Tuned
-                    CatBoost, then examine the feature contributions
-                    behind the model's decision.
+                    CatBoost, then examine the feature
+                    contributions behind the model's decision.
                   </p>
 
                   <button
@@ -598,12 +632,18 @@ export default function WorkspacePage() {
                   </button>
                 </div>
 
-                <div className="vw-banner-art" aria-hidden="true">
+                <div
+                  className="vw-banner-art"
+                  aria-hidden="true"
+                >
                   <div className="vw-orbit vw-orbit-one" />
                   <div className="vw-orbit vw-orbit-two" />
                   <div className="vw-orbit vw-orbit-three" />
                   <div className="vw-banner-core">
-                    <Fingerprint size={75} strokeWidth={1.1} />
+                    <Fingerprint
+                      size={75}
+                      strokeWidth={1.1}
+                    />
                   </div>
                   <span className="vw-orbit-point vw-orbit-point-one" />
                   <span className="vw-orbit-point vw-orbit-point-two" />
@@ -631,7 +671,8 @@ export default function WorkspacePage() {
                   <strong>{counts.high}</strong>
                   <p>Flagged for additional review</p>
                   <div className="vw-stat-bottom">
-                    <TrendingUp size={15} /> PRIORITY REVIEW
+                    <TrendingUp size={15} />
+                    PRIORITY REVIEW
                   </div>
                 </article>
 
@@ -655,11 +696,15 @@ export default function WorkspacePage() {
                     Model features
                     <SlidersHorizontal size={19} />
                   </span>
-                  <strong>{modelInfo?.feature_count ?? "—"}</strong>
+                  <strong>
+                    {modelInfo?.feature_count ?? "—"}
+                  </strong>
                   <p>Engineered provider signals</p>
                   <div className="vw-stat-bottom">
                     <CheckCircle2 size={15} />
-                    {connected ? "MODEL READY" : "MODEL OFFLINE"}
+                    {connected
+                      ? "MODEL READY"
+                      : "MODEL OFFLINE"}
                   </div>
                 </article>
               </section>
@@ -668,20 +713,39 @@ export default function WorkspacePage() {
                 <article className="vw-panel">
                   <div className="vw-panel-heading">
                     <div>
-                      <span className="vw-panel-kicker">LIVE ASSESSMENTS</span>
+                      <span className="vw-panel-kicker">
+                        LIVE ASSESSMENTS
+                      </span>
                       <h3>Risk distribution</h3>
-                      <p>Breakdown of stored provider assessments</p>
+                      <p>
+                        Breakdown of stored provider assessments
+                      </p>
                     </div>
                     <BarChart3 size={19} />
                   </div>
 
                   <div className="vw-distribution">
                     {[
-                      { label: "High risk", count: counts.high, kind: "high" },
-                      { label: "Medium risk", count: counts.medium, kind: "medium" },
-                      { label: "Low risk", count: counts.low, kind: "low" },
+                      {
+                        label: "High risk",
+                        count: counts.high,
+                        kind: "high",
+                      },
+                      {
+                        label: "Medium risk",
+                        count: counts.medium,
+                        kind: "medium",
+                      },
+                      {
+                        label: "Low risk",
+                        count: counts.low,
+                        kind: "low",
+                      },
                     ].map((item) => (
-                      <div key={item.kind} className="vw-distribution-row">
+                      <div
+                        key={item.kind}
+                        className="vw-distribution-row"
+                      >
                         <div>
                           <span>{item.label}</span>
                           <strong>{item.count}</strong>
@@ -692,7 +756,11 @@ export default function WorkspacePage() {
                             className={`vw-distribution-${item.kind}`}
                             style={{
                               width: assessments.length
-                                ? `${(item.count / assessments.length) * 100}%`
+                                ? `${
+                                    (item.count /
+                                      assessments.length) *
+                                    100
+                                  }%`
                                 : "0%",
                             }}
                           />
@@ -702,15 +770,18 @@ export default function WorkspacePage() {
                   </div>
 
                   <p className="vw-panel-note">
-                    Risk categories indicate model-based assessment
-                    priorities, not confirmed fraudulent activity.
+                    Risk categories indicate model-based
+                    assessment priorities, not confirmed
+                    fraudulent activity.
                   </p>
                 </article>
 
                 <article className="vw-panel vw-performance-panel">
                   <div className="vw-panel-heading">
                     <div>
-                      <span className="vw-panel-kicker">RESEARCH RESULTS</span>
+                      <span className="vw-panel-kicker">
+                        RESEARCH RESULTS
+                      </span>
                       <h3>Selected model</h3>
                       <p>Original held-out test evaluation</p>
                     </div>
@@ -720,7 +791,9 @@ export default function WorkspacePage() {
                   <div className="vw-feature-metric">
                     <span>ROC-AUC</span>
                     <strong>95.68%</strong>
-                    <small>Tuned CatBoost · 64:16:20 split</small>
+                    <small>
+                      Tuned CatBoost · 64:16:20 split
+                    </small>
                   </div>
 
                   <div className="vw-performance-bottom">
@@ -739,7 +812,9 @@ export default function WorkspacePage() {
               <section className="vw-panel vw-history-panel">
                 <div className="vw-panel-heading">
                   <div>
-                    <span className="vw-panel-kicker">RECENT ACTIVITY</span>
+                    <span className="vw-panel-kicker">
+                      RECENT ACTIVITY
+                    </span>
                     <h3>Latest provider assessments</h3>
                     <p>Records retrieved from PostgreSQL</p>
                   </div>
@@ -769,8 +844,9 @@ export default function WorkspacePage() {
                   </span>
                   <h1>Assessment history.</h1>
                   <p>
-                    Search stored assessments, review classifications
-                    and inspect explainable predictions.
+                    Search stored assessments, review
+                    classifications and inspect explainable
+                    predictions.
                   </p>
                 </div>
                 <a
@@ -786,9 +862,13 @@ export default function WorkspacePage() {
               <section className="vw-panel vw-assessments-panel">
                 <div className="vw-panel-heading">
                   <div>
-                    <span className="vw-panel-kicker">PROVIDER RECORDS</span>
+                    <span className="vw-panel-kicker">
+                      PROVIDER RECORDS
+                    </span>
                     <h3>All loaded assessments</h3>
-                    <p>Showing up to 100 recent database records</p>
+                    <p>
+                      Showing up to 100 recent database records
+                    </p>
                   </div>
                   <span className="vw-count-pill">
                     {filtered.length} results
@@ -800,7 +880,9 @@ export default function WorkspacePage() {
                     <Search size={18} />
                     <input
                       value={search}
-                      onChange={(event) => setSearch(event.target.value)}
+                      onChange={(event) =>
+                        setSearch(event.target.value)
+                      }
                       placeholder="Search by provider or assessment ID"
                       aria-label="Search assessments"
                     />
@@ -810,12 +892,18 @@ export default function WorkspacePage() {
                     <Filter size={16} />
                     <select
                       value={riskFilter}
-                      onChange={(event) => setRiskFilter(event.target.value)}
+                      onChange={(event) =>
+                        setRiskFilter(event.target.value)
+                      }
                       aria-label="Filter by risk category"
                     >
-                      <option value="all">All risk levels</option>
+                      <option value="all">
+                        All risk levels
+                      </option>
                       <option value="high">High risk</option>
-                      <option value="medium">Medium risk</option>
+                      <option value="medium">
+                        Medium risk
+                      </option>
                       <option value="low">Low risk</option>
                     </select>
                   </div>
@@ -828,7 +916,9 @@ export default function WorkspacePage() {
                   >
                     <RefreshCw
                       size={16}
-                      className={refreshing ? "vw-spin" : ""}
+                      className={
+                        refreshing ? "vw-spin" : ""
+                      }
                     />
                     Refresh
                   </button>
@@ -851,12 +941,17 @@ export default function WorkspacePage() {
                   </span>
                   <h1>Inside the prediction engine.</h1>
                   <p>
-                    Examine our selected model, research performance
-                    and the engineered features used for inference.
+                    Examine our selected model, research
+                    performance and the engineered features
+                    used for inference.
                   </p>
                 </div>
-                <a href="/" className="vw-secondary-action">
-                  View research site <ArrowUpRight size={17} />
+                <a
+                  href="/"
+                  className="vw-secondary-action"
+                >
+                  View research site
+                  <ArrowUpRight size={17} />
                 </a>
               </div>
 
@@ -865,16 +960,27 @@ export default function WorkspacePage() {
                   <BrainCircuit size={32} />
                 </div>
                 <div>
-                  <span className="vw-model-eyebrow">SELECTED MODEL</span>
-                  <h2>{modelInfo?.model_name ?? "Tuned CatBoost"}</h2>
+                  <span className="vw-model-eyebrow">
+                    SELECTED MODEL
+                  </span>
+                  <h2>
+                    {modelInfo?.model_name ??
+                      "Tuned CatBoost"}
+                  </h2>
                   <p>
-                    Provider-level binary classification with
-                    SHAP-based explainability.
+                    Provider-level binary classification
+                    with SHAP-based explainability.
                   </p>
                 </div>
-                <span className={`vw-model-status ${connected ? "vw-model-live" : ""}`}>
+                <span
+                  className={`vw-model-status ${
+                    connected ? "vw-model-live" : ""
+                  }`}
+                >
                   <i />
-                  {connected ? "Operational" : "Offline"}
+                  {connected
+                    ? "Operational"
+                    : "Offline"}
                 </span>
               </section>
 
@@ -886,9 +992,15 @@ export default function WorkspacePage() {
                       <Activity size={17} />
                     </span>
                     <h3>{metric.name}</h3>
-                    <strong>{metric.value.toFixed(2)}%</strong>
+                    <strong>
+                      {metric.value.toFixed(2)}%
+                    </strong>
                     <div className="vw-mini-track">
-                      <span style={{ width: `${metric.value}%` }} />
+                      <span
+                        style={{
+                          width: `${metric.value}%`,
+                        }}
+                      />
                     </div>
                     <p>Held-out test set</p>
                   </article>
@@ -899,7 +1011,9 @@ export default function WorkspacePage() {
                 <article className="vw-panel">
                   <div className="vw-panel-heading">
                     <div>
-                      <span className="vw-panel-kicker">MODEL METADATA</span>
+                      <span className="vw-panel-kicker">
+                        MODEL METADATA
+                      </span>
                       <h3>Configuration</h3>
                       <p>Live values from FastAPI</p>
                     </div>
@@ -907,16 +1021,32 @@ export default function WorkspacePage() {
                   </div>
 
                   {[
-                    ["Input granularity", modelInfo?.input_level ?? "—"],
-                    ["Model features", modelInfo?.feature_count ?? "—"],
+                    [
+                      "Input granularity",
+                      modelInfo?.input_level ?? "—",
+                    ],
+                    [
+                      "Model features",
+                      modelInfo?.feature_count ?? "—",
+                    ],
                     [
                       "Decision threshold",
-                      modelInfo?.classification_threshold ?? "—",
+                      modelInfo?.classification_threshold ??
+                        "—",
                     ],
-                    ["Explainability", "SHAP TreeExplainer"],
-                    ["Test-set providers", "1,082"],
+                    [
+                      "Explainability",
+                      "SHAP TreeExplainer",
+                    ],
+                    [
+                      "Test-set providers",
+                      "1,082",
+                    ],
                   ].map(([label, value]) => (
-                    <div className="vw-detail-row" key={label}>
+                    <div
+                      className="vw-detail-row"
+                      key={label}
+                    >
                       <span>{label}</span>
                       <strong>{value}</strong>
                     </div>
@@ -926,19 +1056,28 @@ export default function WorkspacePage() {
                 <article className="vw-panel">
                   <div className="vw-panel-heading">
                     <div>
-                      <span className="vw-panel-kicker">FEATURE SCHEMA</span>
+                      <span className="vw-panel-kicker">
+                        FEATURE SCHEMA
+                      </span>
                       <h3>Engineered inputs</h3>
                       <p>
-                        {modelInfo?.feature_columns.length ?? 0} model
-                        features available through the API
+                        {modelInfo?.feature_columns.length ??
+                          0}{" "}
+                        model features available through
+                        the API
                       </p>
                     </div>
                     <Database size={19} />
                   </div>
 
                   <div className="vw-feature-tags">
-                    {(modelInfo?.feature_columns ?? []).map((feature) => (
-                      <span key={feature} title={feature}>
+                    {(
+                      modelInfo?.feature_columns ?? []
+                    ).map((feature) => (
+                      <span
+                        key={feature}
+                        title={feature}
+                      >
                         {formatFeature(feature)}
                       </span>
                     ))}
@@ -949,18 +1088,23 @@ export default function WorkspacePage() {
               <section className="vw-model-note">
                 <ShieldAlert size={20} />
                 <p>
-                  Model performance reflects the recorded research
-                  evaluation. Risk scores are not calibrated fraud
-                  probabilities, and a positive prediction is not
-                  proof of fraudulent activity.
+                  Model performance reflects the recorded
+                  research evaluation. Risk scores are not
+                  calibrated fraud probabilities, and a
+                  positive prediction is not proof of
+                  fraudulent activity.
                 </p>
               </section>
             </>
           )}
 
           <footer className="vw-content-footer">
-            <span>VYRA / HEALTHCARE FRAUD INTELLIGENCE</span>
-            <span>Research decision-support system · 2026</span>
+            <span>
+              VYRA / HEALTHCARE FRAUD INTELLIGENCE
+            </span>
+            <span>
+              Research decision-support system · 2026
+            </span>
           </footer>
         </main>
       </div>
@@ -975,11 +1119,15 @@ export default function WorkspacePage() {
             role="dialog"
             aria-modal="true"
             aria-label="Provider assessment details"
-            onClick={(event) => event.stopPropagation()}
+            onClick={(event) =>
+              event.stopPropagation()
+            }
           >
             <div className="vw-drawer-head">
               <div>
-                <span className="vw-panel-kicker">PROVIDER INTELLIGENCE</span>
+                <span className="vw-panel-kicker">
+                  PROVIDER INTELLIGENCE
+                </span>
                 <h2>Assessment details</h2>
               </div>
               <button
@@ -993,7 +1141,9 @@ export default function WorkspacePage() {
 
             <div className="vw-drawer-body">
               <div className="vw-drawer-provider">
-                <span><Fingerprint size={27} /></span>
+                <span>
+                  <Fingerprint size={27} />
+                </span>
                 <div>
                   <small>PROVIDER ID</small>
                   <h3>{selected.provider_id}</h3>
@@ -1002,29 +1152,39 @@ export default function WorkspacePage() {
               </div>
 
               <div className="vw-drawer-risk">
-                <span>MODEL-DERIVED RISK SCORE</span>
+                <span>
+                  MODEL-DERIVED RISK SCORE
+                </span>
                 <strong>
                   {selected.risk_score.toFixed(1)}
                   <small>/100</small>
                 </strong>
-                <RiskBadge category={selected.risk_category} />
+                <RiskBadge
+                  category={selected.risk_category}
+                />
               </div>
 
               <div className="vw-drawer-details">
                 <div>
                   <Clock3 size={16} />
                   <span>Assessment date</span>
-                  <strong>{formatDate(selected.created_at)}</strong>
+                  <strong>
+                    {formatDate(selected.created_at)}
+                  </strong>
                 </div>
                 <div>
                   <Activity size={16} />
                   <span>Model score</span>
-                  <strong>{selected.model_score.toFixed(6)}</strong>
+                  <strong>
+                    {selected.model_score.toFixed(6)}
+                  </strong>
                 </div>
                 <div>
-                  {selected.predicted_label === 1
-                    ? <ArrowUpRight size={16} />
-                    : <ArrowDownRight size={16} />}
+                  {selected.predicted_label === 1 ? (
+                    <ArrowUpRight size={16} />
+                  ) : (
+                    <ArrowDownRight size={16} />
+                  )}
                   <span>Classification</span>
                   <strong>
                     {selected.predicted_label === 1
@@ -1035,24 +1195,31 @@ export default function WorkspacePage() {
               </div>
 
               <div className="vw-drawer-explanation">
-                <span className="vw-panel-kicker">EXPLAINABLE AI</span>
+                <span className="vw-panel-kicker">
+                  EXPLAINABLE AI
+                </span>
                 <h3>Feature contributions</h3>
                 <p>
-                  Positive SHAP values increase the model's raw fraud
-                  score; negative values decrease it.
+                  Positive SHAP values increase the
+                  model's raw fraud score; negative
+                  values decrease it.
                 </p>
 
                 <ExplanationChart
                   key={selected.id}
-                  contributions={selected.explanation?.top_features ?? []}
+                  contributions={
+                    selected.explanation?.top_features ??
+                    []
+                  }
                 />
               </div>
 
               <div className="vw-drawer-warning">
                 <ShieldAlert size={19} />
                 <p>
-                  This result supports further investigation and does
-                  not establish fraudulent activity.
+                  This result supports further
+                  investigation and does not establish
+                  fraudulent activity.
                 </p>
               </div>
             </div>
@@ -1061,8 +1228,14 @@ export default function WorkspacePage() {
       )}
 
       {loading && (
-        <div className="vw-loading" role="status">
-          <RefreshCw size={16} className="vw-spin" />
+        <div
+          className="vw-loading"
+          role="status"
+        >
+          <RefreshCw
+            size={16}
+            className="vw-spin"
+          />
           Connecting to the intelligence engine...
         </div>
       )}
