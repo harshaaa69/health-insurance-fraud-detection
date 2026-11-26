@@ -1,0 +1,6 @@
+Case,ActualLabel,ModelScore,PredictedLabel,ExistingRisk,ProposedRisk,ProviderID,Outcome,RiskScore,TestRowIndex
+True Positive,1,0.7631387712347002,1,High,High,PRV53781,True Positive,76.31387712347002,16
+True Negative,0,0.007985626976951222,0,Low,Low,PRV56304,True Negative,0.7985626976951222,482
+False Positive,0,0.34565017156996186,1,High,Medium,PRV54745,False Positive,34.565017156996184,620
+False Negative,1,0.08762787331977209,0,Low,Low,PRV56591,False Negative,8.76278733197721,75
+Borderline,0,0.22106528061885442,1,High,Low,PRV55834,False Positive,22.10652806188544,397
